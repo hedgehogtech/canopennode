@@ -632,6 +632,11 @@ CO_SDOserver_process(CO_SDOserver_t* SDO, bool_t NMTisPreOrOperational, uint32_t
             }
 #endif
             else {
+                /* an unsupported block initiate carries index and subIndex; the abort names them */
+                if (((SDO->CANrxData[0] & 0xF9) == 0xC0) || ((SDO->CANrxData[0] & 0xFB) == 0xA0)) {
+                    SDO->index = (uint16_t)((((uint16_t)SDO->CANrxData[2]) << 8) | SDO->CANrxData[1]);
+                    SDO->subIndex = SDO->CANrxData[3];
+                }
                 abortCode = CO_SDO_AB_CMD;
                 SDO->state = CO_SDO_ST_ABORT;
             }
